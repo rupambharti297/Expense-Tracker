@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Expense Tracker</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>💰 Expense Tracker</h1>
+
+    <select id="category">
+        <option>Food</option>
+        <option>Travel</option>
+        <option>Shopping</option>
+        <option>Other</option>
+    </select>
+
+    <input type="number" id="amount" placeholder="Enter amount">
+
+    <button onclick="addExpense()">Add Expense</button>
+    <button onclick="showChart()">Show Report</button>
+
+    <canvas id="myChart"></canvas>
+</div>
+
+<script>
+let chart;
+
+function addExpense() {
+    let category = document.getElementById("category").value;
+    let amount = document.getElementById("amount").value;
+
+    fetch("/add", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({category, amount})
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert("Expense Added!");
+    });
+}
+
+function showChart() {
+    fetch("/get-data")
+    .then(res => res.json())
+    .then(data => {
+
+        let ctx = document.getElementById("myChart").getContext("2d");
+
+        if (chart) {
+            chart.destroy();
+        }
+
+        chart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: Object.keys(data),
+                datasets: [{
+                    data: Object.values(data)
+                }]
+            }
+        });
+    });
+}
+</script>
+
+</body>
+</html>
